@@ -1,51 +1,25 @@
 import type { PortfolioData } from '../types/portfolio';
 
-/**
- * Dados estruturados do portfólio separados dos componentes (RF14 / PB16).
- * Substitua os valores de exemplo pelos seus dados reais antes da publicação.
- */
+/** Conteúdo centralizado: atualize estes dados sem alterar os componentes. */
 export const portfolioData: PortfolioData = {
   profile: {
     name: 'Kauan Dantas Clemente',
     role: 'Estudante de Análise e Desenvolvimento de Sistemas',
-    summary:
-      'Estrutura base do portfólio profissional para apresentação de projetos, competências técnicas, formação e contato.',
-    email: 'seu-email@exemplo.com',
-    githubUrl: 'https://github.com/seu-usuario',
-    linkedinUrl: 'https://www.linkedin.com/in/seu-perfil',
+    summary: 'Reúno projetos e minha trajetória acadêmica em Análise e Desenvolvimento de Sistemas.',
+    about: 'Sou estudante de Análise e Desenvolvimento de Sistemas, interessado em desenvolvimento web, engenharia de software e em criar produtos claros, acessíveis e úteis.',
+    email: 'seu-email@exemplo.com', githubUrl: 'https://github.com/', linkedinUrl: 'https://www.linkedin.com/',
   },
   projects: [
-    {
-      id: 'projeto-base-1',
-      title: 'Projeto de Exemplo 1',
-      shortDescription:
-        'Descrição resumida do projeto para validar a estrutura de dados do portfólio.',
-      technologies: ['TypeScript', 'React'],
-      repositoryUrl: 'https://github.com/seu-usuario/projeto-exemplo',
-      date: '2026-01',
-      featured: true,
-    },
+    { id: 'iot-control', title: 'IoT Control', shortDescription: 'Painel para monitorar e controlar dispositivos conectados.', description: 'Interface central para acompanhar o estado de dispositivos, eventos e controles de um ambiente conectado.', problem: 'Centralizar o acompanhamento de dispositivos IoT para reduzir a complexidade da operação.', role: 'Requisitos, experiência e interface.', technologies: ['React', 'TypeScript', 'CSS', 'IoT'], repositoryUrl: 'https://github.com/', date: '2026-11', featured: true, accent: 'violet' },
+    { id: 'portfolio', title: 'Portfólio profissional', shortDescription: 'Portfólio responsivo com dados organizados e foco na experiência do recrutador.', description: 'Aplicação para apresentar projetos, competências e canais profissionais em um único lugar.', problem: 'Tornar evidências técnicas fáceis de encontrar em uma triagem rápida.', role: 'Design, implementação e documentação.', technologies: ['React', 'TypeScript', 'Vite', 'Acessibilidade'], repositoryUrl: 'https://github.com/', date: '2026-10', featured: true, accent: 'cyan' },
+    { id: 'requirements', title: 'Engenharia de Requisitos', shortDescription: 'Documentação e rastreabilidade para uma solução orientada a necessidades reais.', description: 'Conjunto de artefatos com visão, histórias de usuário, requisitos e backlog priorizado.', problem: 'Dar clareza ao escopo e reduzir ambiguidades antes da implementação.', role: 'Análise, especificação e priorização.', technologies: ['UML', 'Scrum', 'Documentação'], date: '2026-09', accent: 'orange' },
   ],
   skills: [
-    {
-      name: 'TypeScript',
-      category: 'Linguagens',
-      level: 'Intermediário',
-    },
-    {
-      name: 'React',
-      category: 'Frontend',
-      level: 'Intermediário',
-    },
+    { name: 'React', category: 'Front-end', level: 'Intermediário' }, { name: 'TypeScript', category: 'Linguagens', level: 'Intermediário' }, { name: 'CSS', category: 'Front-end', level: 'Intermediário' }, { name: 'Git', category: 'Ferramentas', level: 'Intermediário' }, { name: 'Acessibilidade', category: 'Qualidade', level: 'Básico' }, { name: 'Engenharia de Requisitos', category: 'Qualidade', level: 'Intermediário' },
   ],
   timeline: [
-    {
-      id: 'formacao-ads',
-      title: 'Tecnólogo em Análise e Desenvolvimento de Sistemas',
-      institution: 'Instituição de Ensino (a preencher)',
-      period: 'Em andamento',
-      type: 'formacao',
-    },
+    { id: 'ads', title: 'Análise e Desenvolvimento de Sistemas', institution: 'Formação superior tecnológica', period: 'Em andamento', type: 'formacao' },
+    { id: 'projects', title: 'Projetos pessoais e acadêmicos', institution: 'Desenvolvimento web e engenharia de software', period: '2026 - atual', type: 'trajetoria' },
   ],
-  resumeUpdatedAt: 'A definir',
+  resumeUpdatedAt: 'Dezembro de 2026',
 };

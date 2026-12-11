@@ -1,81 +1,35 @@
+import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { Section } from './components/Section';
 import { portfolioData } from './data/portfolio';
+import type { ProjectItem } from './types/portfolio';
+import { filterProjects, validateContact } from './utils/portfolio';
 
-/**
- * Estrutura base do portfólio reunindo navegação, apresentação e seções estruturais.
- */
+function ProjectVisual({ accent }: { accent: ProjectItem['accent'] }) { return <div className={`project-visual ${accent}`} aria-hidden="true"><span>PORTFÓLIO / KAUAN DANTAS</span><i /><b>+</b><small>ANÁLISE &amp; DESENVOLVIMENTO</small></div>; }
+
 export function App() {
-  const { profile, projects, skills, timeline, resumeUpdatedAt } =
-    portfolioData;
-
-  return (
-    <>
-      <a className="skip-link" href="#conteudo">
-        Ir para o conteúdo principal
-      </a>
-
-      <Header authorName={profile.name} />
-
-      <main id="conteudo">
-        <section id="inicio" className="hero" aria-labelledby="inicio-title">
-          <div className="container">
-            <p className="hero-role">{profile.role}</p>
-            <h1 id="inicio-title" className="hero-title">
-              {profile.name}
-            </h1>
-            <p className="hero-summary">{profile.summary}</p>
-            <div className="hero-actions">
-              <a className="btn btn-primary" href="#projetos">
-                Ver projetos
-              </a>
-              <a className="btn btn-secondary" href="#contato">
-                Contato
-              </a>
-            </div>
-          </div>
-        </section>
-
-        <Section id="projetos" title="Projetos">
-          <p className="section-placeholder">
-            Área base para listagem de projetos ({projects.length} item(ns)
-            cadastrado(s) em <code>src/data/portfolio.ts</code>).
-          </p>
-        </Section>
-
-        <Section id="habilidades" title="Habilidades">
-          <p className="section-placeholder">
-            Área base para visualizador de competências ({skills.length}{' '}
-            habilidade(s) cadastrada(s) em <code>src/data/portfolio.ts</code>).
-          </p>
-        </Section>
-
-        <Section id="sobre" title="Sobre">
-          <p className="section-placeholder">
-            Área base para formação e trajetória ({timeline.length} registro(s)
-            em <code>src/data/portfolio.ts</code>).
-          </p>
-        </Section>
-
-        <Section id="curriculo" title="Currículo">
-          <p className="section-placeholder">
-            Área base para visualização e download do currículo em PDF
-            (atualização: {resumeUpdatedAt}).
-          </p>
-        </Section>
-
-        <Section id="contato" title="Contato">
-          <p className="section-placeholder">
-            Área base para formulário de contato e canais diretos (
-            {profile.email}).
-          </p>
-        </Section>
-      </main>
-
-      <Footer profile={profile} />
-    </>
-  );
+  const { profile, projects, skills, timeline, resumeUpdatedAt } = portfolioData;
+  const [selectedTech, setSelectedTech] = useState<string | null>(null);
+  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [isDark, setIsDark] = useState(true);
+  const [status, setStatus] = useState('');
+  useEffect(() => { document.documentElement.dataset.theme = isDark ? 'dark' : 'light'; }, [isDark]);
+  const technologies = useMemo(() => [...new Set(projects.flatMap((project) => project.technologies))].sort(), [projects]);
+  const visibleProjects = useMemo(() => filterProjects(projects, selectedTech), [projects, selectedTech]);
+  const groupedSkills = useMemo(() => skills.reduce<Record<string, typeof skills>>((groups, skill) => ({ ...groups, [skill.category]: [...(groups[skill.category] ?? []), skill] }), {}), [skills]);
+  function sendContact(event: FormEvent<HTMLFormElement>) { event.preventDefault(); const form = new FormData(event.currentTarget); const error = validateContact({ name: String(form.get('name') ?? ''), email: String(form.get('email') ?? ''), subject: String(form.get('subject') ?? ''), message: String(form.get('message') ?? '') }); if (error) { setStatus(error); return; } setStatus('Mensagem pronta para envio. Enquanto o serviço de e-mail não é conectado, use o e-mail público abaixo.'); event.currentTarget.reset(); }
+  return <><a className="skip-link" href="#conteudo">Ir para o conteúdo principal</a><Header authorName="Kauan Dantas Clemente" isDark={isDark} onToggleTheme={() => setIsDark((value) => !value)} />
+    <main id="conteudo">
+      <section id="inicio" className="hero"><div className="container hero-grid"><div><p className="eyebrow"><span /> Estudante de Análise e Desenvolvimento de Sistemas</p><h1>Kauan Dantas <em>Clemente</em></h1><p className="hero-summary">{profile.summary}</p><div className="hero-actions"><a className="btn primary" href="#projetos">Ver projetos <span>↓</span></a><a className="btn ghost" href="#contato">Contato <span>↗</span></a></div></div><ProjectVisual accent="violet" /></div></section>
+      <Section id="projetos" title="Projetos"><div className="section-heading"><p className="eyebrow">TRABALHOS SELECIONADOS</p><span>{String(visibleProjects.length).padStart(2, '0')} / PROJETOS</span></div><div className="filters" aria-label="Filtrar projetos por tecnologia"><button className={!selectedTech ? 'active' : ''} onClick={() => setSelectedTech(null)}>Todos</button>{technologies.map((tech) => <button key={tech} className={selectedTech === tech ? 'active' : ''} onClick={() => setSelectedTech(tech)}>{tech}</button>)}</div><div className="projects-grid">{visibleProjects.map((project) => <article className="project-card" key={project.id}><ProjectVisual accent={project.accent} /><div className="project-content"><p className="card-kicker">{project.date} / {project.role}</p><h3>{project.title}</h3><p>{project.shortDescription}</p><div className="tags">{project.technologies.map((tech) => <span key={tech}>{tech}</span>)}</div><button className="text-button" onClick={() => setSelectedProject(project)}>Ver detalhes <span>↗</span></button></div></article>)}</div>{visibleProjects.length === 0 && <p className="empty-state">Nenhum projeto encontrado para esta tecnologia.</p>}</Section>
+      <Section id="habilidades" title="Áreas de estudo"><div className="skills-layout"><div><p className="section-lead">Tecnologias e práticas que guiam meus estudos e projetos.</p><div className="skill-groups">{Object.entries(groupedSkills).map(([category, entries]) => <div className="skill-group" key={category}><h3>{category}</h3>{entries.map((skill) => <button key={skill.name} className={selectedTech === skill.name ? 'selected' : ''} onClick={() => setSelectedTech(selectedTech === skill.name ? null : skill.name)}>{skill.name}<span>{skill.level}</span></button>)}</div>)}</div></div><aside className="study-note"><span>01</span><h3>Aprender fazendo.</h3><p>Cada competência aparece conectada a projetos e a decisões práticas de desenvolvimento.</p></aside></div></Section>
+      <Section id="sobre" title="Sobre"><div className="about-grid"><div><p className="section-lead">{profile.about}</p><a className="text-button" href={profile.linkedinUrl} target="_blank" rel="noreferrer">Conhecer trajetória <span>↗</span></a></div><ol className="timeline">{timeline.map((item) => <li key={item.id}><span>{item.period}</span><h3>{item.title}</h3><p>{item.institution}</p></li>)}</ol></div></Section>
+      <Section id="curriculo" title="Currículo"><div className="resume-panel"><div><p className="eyebrow">VERSÃO VIGENTE</p><h3>Currículo profissional</h3><p>Atualizado em {resumeUpdatedAt}.</p></div><button className="btn ghost" onClick={() => alert('Adicione o arquivo PDF do currículo e informe sua URL em src/data/portfolio.ts.')}>Visualizar currículo <span>↗</span></button></div></Section>
+      <Section id="contato" title="Contato"><div className="contact-panel"><div><p className="eyebrow">VAMOS CONVERSAR</p><h2>Tem uma ideia em mente?</h2><p>Quero conversar sobre projetos e oportunidades na área de tecnologia.</p><a href={`mailto:${profile.email}`}>{profile.email}</a></div><form onSubmit={sendContact} noValidate><label>Nome<input name="name" minLength={2} maxLength={80} required /></label><label>E-mail<input name="email" type="email" maxLength={120} required /></label><label>Assunto<input name="subject" maxLength={120} /></label><label>Mensagem<textarea name="message" minLength={10} maxLength={2000} required /></label><button className="btn primary" type="submit">Enviar mensagem <span>↗</span></button><p className="form-status" aria-live="polite">{status}</p><small>Seus dados são usados apenas para responder a este contato.</small></form></div></Section>
+    </main><Footer profile={profile} />
+    {selectedProject && <div className="modal-backdrop" role="presentation" onMouseDown={() => setSelectedProject(null)}><article className="project-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" onMouseDown={(event) => event.stopPropagation()}><button className="close-button" onClick={() => setSelectedProject(null)} aria-label="Fechar detalhes">×</button><p className="eyebrow">PROJETO / {selectedProject.date}</p><h2 id="modal-title">{selectedProject.title}</h2><p>{selectedProject.description}</p><dl><div><dt>Desafio</dt><dd>{selectedProject.problem}</dd></div><div><dt>Participação</dt><dd>{selectedProject.role}</dd></div></dl><div className="tags">{selectedProject.technologies.map((tech) => <span key={tech}>{tech}</span>)}</div>{selectedProject.repositoryUrl && <a className="btn primary" href={selectedProject.repositoryUrl} target="_blank" rel="noreferrer">Ver repositório <span>↗</span></a>}</article></div>}
+  </>;
 }
 
 export default App;
